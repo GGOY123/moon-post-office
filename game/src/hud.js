@@ -159,7 +159,7 @@ export function drawDialogue(ctx, dialogue) {
   ctx.fillStyle = PALETTE.cream;
   const lines = wrapText(ctx, visibleText(dialogue), VIEW_W - 360);
   lines.slice(0, 2).forEach((text, i) => {
-    ctx.fillText(text, 228, DIALOGUE_TOP + 26 + i * 24);
+    ctx.fillText(text, 228, DIALOGUE_TOP + 27 + i * 26);
   });
   ctx.font = FONT_SMALL;
   ctx.fillStyle = '#cfd6ff';
@@ -172,10 +172,10 @@ export function drawDialogue(ctx, dialogue) {
     ctx.lineWidth = 2;
     roundRect(ctx, rect.x, rect.y, rect.w, rect.h, 10);
     ctx.stroke();
-    ctx.font = FONT_LABEL;
+    ctx.font = '700 18px Verdana, Geneva, sans-serif';
     ctx.fillStyle = PALETTE.cream;
     const label = rect.choice.label;
-    ctx.fillText(label, rect.x + (rect.w - ctx.measureText(label).width) / 2, rect.y + 27);
+    ctx.fillText(label, rect.x + (rect.w - ctx.measureText(label).width) / 2, rect.y + 28);
   }
 }
 

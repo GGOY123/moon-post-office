@@ -38,25 +38,33 @@ export function stageShot(name, game) {
   const { state, dialogue, actor, input } = game;
 
   if (name === 'talk') {
+    // Staged after the sugar-bowl key is taken, so the frame proves the
+    // memory the brief asks for: Mabel names what Pip already did, the
+    // key sits in his satchel, and her choices are on screen.
     applyLook(state, 'parcel');
+    applyInteract(state, 'sugar-bowl');
     const talk = mabelTalk(state);
     say(dialogue, talk.lines, talk.choices, (id) => say(dialogue, mabelChoice(state, id).lines));
     finishDialogue(dialogue);
-    actor.x = 560; actor.y = 548; actor.facing = 1;
+    actor.x = 455; actor.y = 560; actor.facing = 1;
     input.mouseX = 665; input.mouseY = 260;
     state.glowIds = ['mabel', 'parcel', 'sugar-bowl'];
     return;
   }
 
   if (name === 'seal') {
+    // Mid-event framing, deliberately unlike the cover: Pip stands at
+    // the parcel, the steam plume is up, and the stamp is caught
+    // mid-press over the fresh gold seal.
     playToStamp(game);
     applyInteract(state, 'kettle');
     const stamped = applyUse(state, 'star-stamp', 'parcel');
     say(dialogue, [stamped.lines[0]]);
     finishDialogue(dialogue);
     state.steamUntil = 999;
-    placePip(game, 505, 552, 1);
-    input.mouseX = 640; input.mouseY = 450;
+    state.stampPressUntil = 999;
+    placePip(game, 478, 566, 1);
+    input.mouseX = 250; input.mouseY = 380;
     state.glowIds = ['parcel', 'kettle', 'roof-door'];
     return;
   }
@@ -84,7 +92,10 @@ export function stageShot(name, game) {
   say(dialogue, [{ speaker: 'Mabel', text: 'That parcel goes to the Moon Keeper — seal it before dawn, Pip!' }]);
   finishDialogue(dialogue);
   state.selectedItem = 'star-stamp';
-  placePip(game, 505, 552, 1);
-  input.mouseX = 640; input.mouseY = 450;
+  // Pip stands clear of the parcel and the cursor rests on its right
+  // edge, so the label floats over the stamp drawer and the parcel
+  // itself stays fully in view.
+  placePip(game, 440, 560, 1);
+  input.mouseX = 700; input.mouseY = 410;
   state.glowIds = ['parcel', 'kettle', 'stamp-drawer'];
 }

@@ -35,9 +35,9 @@ export const ROOMS = {
       },
       {
         id: 'parcel', name: 'Moon Parcel', verb: 'Use',
-        rect: { x: 556, y: 404, w: 168, h: 104 }, walkTo: { x: 640, y: 548 },
+        rect: { x: 544, y: 384, w: 192, h: 110 }, walkTo: { x: 640, y: 548 },
         look: 'A parcel for the Moon Keeper. The wax seal is cracked and there is no star stamp.',
-        lookAgain: 'Silver ink, moon address, one cracked seal. It wants steam, then a stamp.',
+        lookAgain: 'Silver ink, a pale moon mark, one cracked seal. It wants steam, then a stamp.',
       },
       {
         id: 'kettle', name: 'Kettle', verb: 'Use',

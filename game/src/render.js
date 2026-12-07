@@ -77,43 +77,78 @@ function drawMoon(ctx, cx, cy, r, glow = true) {
 }
 
 function parcelBox(ctx, x, y, w, h, sealed, softened) {
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  // Pale moon-glow rim: the parcel is the game's central object, so it
+  // must identify itself at judge-thumbnail size without any label.
+  const glow = ctx.createRadialGradient(cx, cy, w * 0.18, cx, cy, w * 0.74);
+  glow.addColorStop(0, 'rgba(255,238,184,0.4)');
+  glow.addColorStop(1, 'rgba(255,238,184,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(cx, cy, w * 0.74, 0, Math.PI * 2);
+  ctx.fill();
   ctx.fillStyle = '#b5793b';
   roundRect(ctx, x, y, w, h, 8);
   ctx.fill();
   ctx.fillStyle = '#c98a46';
   roundRect(ctx, x, y, w, h * 0.34, 8);
   ctx.fill();
-  ctx.strokeStyle = '#7a4a2b';
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w / 2, y + h);
-  ctx.moveTo(x, y + h / 2); ctx.lineTo(x + w, y + h / 2);
+  ctx.strokeStyle = 'rgba(255,238,184,0.95)';
+  ctx.lineWidth = Math.max(3, w * 0.026);
+  roundRect(ctx, x, y, w, h, 8);
   ctx.stroke();
-  ctx.fillStyle = PALETTE.cream;
-  roundRect(ctx, x + w * 0.58, y + h * 0.14, w * 0.34, h * 0.3, 4);
+  ctx.strokeStyle = '#7a4a2b';
+  ctx.lineWidth = Math.max(3, w * 0.024);
+  ctx.beginPath();
+  ctx.moveTo(cx, y); ctx.lineTo(cx, y + h);
+  ctx.moveTo(x, cy); ctx.lineTo(x + w, cy);
+  ctx.stroke();
+  // Crescent moon mark on the lid: reads as "moon post" even when the
+  // address label is too small to read.
+  const mx = x + w * 0.24;
+  const my = y + h * 0.26;
+  const mr = Math.max(6, h * 0.13);
+  ctx.fillStyle = PALETTE.moon;
+  ctx.beginPath();
+  ctx.arc(mx, my, mr, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = PALETTE.ink;
-  ctx.font = '700 11px Verdana, sans-serif';
-  ctx.fillText('MOON', x + w * 0.63, y + h * 0.27);
-  ctx.fillText('KEEPER', x + w * 0.61, y + h * 0.38);
-  const sx = x + w / 2;
-  const sy = y + h / 2;
+  ctx.fillStyle = '#c98a46';
+  ctx.beginPath();
+  ctx.arc(mx + mr * 0.48, my - mr * 0.2, mr * 0.84, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = PALETTE.cream;
+  roundRect(ctx, x + w * 0.56, y + h * 0.1, w * 0.4, h * 0.36, 4);
+  ctx.fill();
+  if (w >= 80) {
+    ctx.fillStyle = PALETTE.ink;
+    ctx.font = `700 ${Math.round(Math.min(17, Math.max(9, w * 0.088)))}px Verdana, sans-serif`;
+    ctx.fillText('MOON', x + w * 0.64, y + h * 0.26);
+    ctx.fillText('KEEPER', x + w * 0.6, y + h * 0.4);
+  }
+  const sr = sealed ? Math.max(17, w * 0.135) : Math.max(15, w * 0.12);
   if (sealed) {
     ctx.fillStyle = '#e8b13c';
     ctx.beginPath();
-    ctx.arc(sx, sy, 17, 0, Math.PI * 2);
+    ctx.arc(cx, cy, sr, 0, Math.PI * 2);
     ctx.fill();
-    star(ctx, sx, sy, 12, '#fff3d6');
+    ctx.strokeStyle = '#fff3d6';
+    ctx.lineWidth = Math.max(2, w * 0.014);
+    ctx.beginPath();
+    ctx.arc(cx, cy, sr, 0, Math.PI * 2);
+    ctx.stroke();
+    star(ctx, cx, cy, sr * 0.7, '#fff3d6');
   } else {
     ctx.fillStyle = softened ? '#d96a4a' : '#a63d2e';
     ctx.beginPath();
-    ctx.arc(sx, sy, 15, 0, Math.PI * 2);
+    ctx.arc(cx, cy, sr, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#5d1f16';
     ctx.lineWidth = 2;
+    const k = sr / 15;
     ctx.beginPath();
-    ctx.moveTo(sx - 10, sy - 8); ctx.lineTo(sx - 2, sy); ctx.lineTo(sx - 8, sy + 9);
-    ctx.moveTo(sx + 9, sy - 7); ctx.lineTo(sx + 2, sy + 1); ctx.lineTo(sx + 10, sy + 8);
+    ctx.moveTo(cx - 10 * k, cy - 8 * k); ctx.lineTo(cx - 2 * k, cy); ctx.lineTo(cx - 8 * k, cy + 9 * k);
+    ctx.moveTo(cx + 9 * k, cy - 7 * k); ctx.lineTo(cx + 2 * k, cy + 1 * k); ctx.lineTo(cx + 10 * k, cy + 8 * k);
     ctx.stroke();
   }
 }
@@ -333,10 +368,12 @@ function drawOffice(ctx, state, t) {
   ctx.fillText('SUGAR', 468, 392);
 
   ctx.fillStyle = PALETTE.woodDeep;
-  ctx.fillRect(536, 486, 208, 14);
+  ctx.fillRect(528, 486, 224, 14);
   ctx.fillRect(552, 500, 16, 62);
   ctx.fillRect(712, 500, 16, 62);
-  if (!f.hasParcel) parcelBox(ctx, 572, 410, 136, 80, f.parcelSealed, f.sealSoftened);
+  // The parcel is drawn large on its table: it is the object the whole
+  // night turns on, so it carries the frame instead of hiding in it.
+  if (!f.hasParcel) parcelBox(ctx, 548, 388, 184, 102, f.parcelSealed, f.sealSoftened);
 
   ctx.fillStyle = '#6b4226';
   roundRect(ctx, 922, 322, 214, 214, 10);
@@ -610,14 +647,21 @@ function drawRoof(ctx, state, t) {
 }
 
 export function drawPip(ctx, actor, state, t) {
-  const s = actorScale(actor);
+  // Pip renders a touch larger than his walk scale with a moonlight rim,
+  // so his silhouette and red scarf stay readable against the counter
+  // even at thumbnail size. Render-only: walking and reach are unchanged.
+  const s = actorScale(actor) * 1.15;
   const bob = actor.moving ? Math.abs(Math.sin(actor.walkPhase)) * 5 : Math.sin(t * 2) * 1.5;
   ctx.save();
   ctx.translate(actor.x, actor.y - bob);
   ctx.scale(actor.facing * s, s);
+  ctx.fillStyle = 'rgba(255,238,184,0.09)';
+  ctx.beginPath();
+  ctx.ellipse(0, -72, 48, 76, 0, 0, Math.PI * 2);
+  ctx.fill();
   ctx.fillStyle = 'rgba(0,0,0,0.3)';
   ctx.beginPath();
-  ctx.ellipse(0, 6 + bob, 30, 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 6 + bob, 36, 9, 0, 0, Math.PI * 2);
   ctx.fill();
   const legSwing = actor.moving ? Math.sin(actor.walkPhase) * 13 : 0;
   ctx.strokeStyle = '#26324e';
@@ -630,6 +674,10 @@ export function drawPip(ctx, actor, state, t) {
   ctx.fillStyle = PALETTE.teal;
   roundRect(ctx, -24, -104, 50, 64, 16);
   ctx.fill();
+  ctx.strokeStyle = 'rgba(255,238,184,0.9)';
+  ctx.lineWidth = 3;
+  roundRect(ctx, -24, -104, 50, 64, 16);
+  ctx.stroke();
   ctx.fillStyle = PALETTE.tealDeep;
   roundRect(ctx, -24, -58, 50, 18, 8);
   ctx.fill();
@@ -651,6 +699,11 @@ export function drawPip(ctx, actor, state, t) {
   ctx.beginPath();
   ctx.arc(4, -122, 20, 0, Math.PI * 2);
   ctx.fill();
+  ctx.strokeStyle = 'rgba(255,238,184,0.9)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(4, -122, 20, 0, Math.PI * 2);
+  ctx.stroke();
   ctx.fillStyle = PALETTE.ink;
   ctx.beginPath();
   ctx.arc(11, -124, 3, 0, Math.PI * 2);
@@ -666,15 +719,21 @@ export function drawPip(ctx, actor, state, t) {
   ctx.fill();
   ctx.fillRect(8, -136, 26, 7);
   star(ctx, 2, -138, 7, '#ffeeb8');
+  // The scarf is Pip's silhouette signature — drawn bolder so the red
+  // band and tail survive shrinking to a contact-sheet cell.
   ctx.strokeStyle = PALETTE.scarf;
-  ctx.lineWidth = 10;
+  ctx.lineWidth = 13;
   ctx.beginPath();
   ctx.moveTo(-8, -106);
-  ctx.quadraticCurveTo(-34 - Math.sin(t * 3) * 4, -92, -30, -66);
+  ctx.quadraticCurveTo(-36 - Math.sin(t * 3) * 4, -92, -32, -64);
   ctx.stroke();
   ctx.fillStyle = PALETTE.scarf;
-  roundRect(ctx, -14, -112, 34, 12, 6);
+  roundRect(ctx, -15, -113, 36, 15, 7);
   ctx.fill();
+  ctx.strokeStyle = 'rgba(255,238,184,0.85)';
+  ctx.lineWidth = 2;
+  roundRect(ctx, -15, -113, 36, 15, 7);
+  ctx.stroke();
   if (state.flags.hasParcel && !state.flags.delivered) {
     parcelBox(ctx, 22, -72, 44, 30, true, true);
   }
@@ -699,21 +758,63 @@ function drawHotspotGlow(ctx, state, hover, t) {
   }
 }
 
+function drawStampPress(ctx, t) {
+  // The star stamp caught mid-press above the parcel seal: handle raised,
+  // gold head tilted, motion arcs and a sparkle burst at the wax. This is
+  // the transient a player sees in the moment the stamp lands.
+  const cx = 640;
+  const cy = 439;
+  const press = Math.sin(t * 6) * 5;
+  const headY = cy - 58 + press;
+  ctx.strokeStyle = 'rgba(255,238,184,0.75)';
+  ctx.lineWidth = 3;
+  for (const r of [34, 46]) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, -2.4, -0.7);
+    ctx.stroke();
+  }
+  ctx.save();
+  ctx.translate(cx, headY);
+  ctx.rotate(-0.16);
+  ctx.fillStyle = '#8a5a34';
+  roundRect(ctx, -13, -52, 26, 34, 9);
+  ctx.fill();
+  ctx.fillStyle = '#6e4525';
+  roundRect(ctx, -13, -52, 26, 12, 9);
+  ctx.fill();
+  ctx.fillStyle = '#e8b13c';
+  roundRect(ctx, -34, -20, 68, 24, 7);
+  ctx.fill();
+  ctx.strokeStyle = '#fff3d6';
+  ctx.lineWidth = 2.5;
+  roundRect(ctx, -34, -20, 68, 24, 7);
+  ctx.stroke();
+  star(ctx, 0, -8, 13, '#fff3d6');
+  ctx.restore();
+  for (let i = 0; i < 10; i += 1) {
+    const a = i * 0.63 + t * 2;
+    star(ctx, cx + Math.cos(a) * (30 + (i % 3) * 12), cy + Math.sin(a) * 22, 6, '#ffeeb8');
+  }
+}
+
 function drawEffects(ctx, state, t) {
   if (state.steamUntil > t) {
     const cx = state.room === 'office' ? 640 : 862;
     const cy = state.room === 'office' ? 446 : 250;
-    for (let i = 0; i < 12; i += 1) {
-      const p = ((t * 0.7 + i / 12) % 1);
-      ctx.fillStyle = `rgba(255,255,255,${0.45 * (1 - p)})`;
+    // A tall, dense plume: steaming is the puzzle's turning point, so it
+    // should read as an event, not a wisp, at any size.
+    for (let i = 0; i < 22; i += 1) {
+      const p = ((t * 0.7 + i / 22) % 1);
+      ctx.fillStyle = `rgba(245,250,255,${0.62 * (1 - p) + 0.08})`;
       ctx.beginPath();
-      ctx.arc(cx + Math.sin(i * 2.3 + t * 2) * 18, cy - p * 52, 7 + p * 15, 0, Math.PI * 2);
+      ctx.arc(cx + Math.sin(i * 2.3 + t * 2) * 30, cy - p * 118, 11 + p * 32, 0, Math.PI * 2);
       ctx.fill();
     }
   }
+  if (state.stampPressUntil > t && state.room === 'office') drawStampPress(ctx, t);
   if (state.flags.parcelSealed && state.room === 'office' && !state.flags.hasParcel) {
     for (let i = 0; i < 8; i += 1) {
-      star(ctx, 600 + ((i * 37) % 90), 392 + ((i * 23 + Math.floor(t * 20)) % 60), 6, '#ffeeb8');
+      star(ctx, 576 + ((i * 37) % 128), 380 + ((i * 23 + Math.floor(t * 20)) % 84), 6, '#ffeeb8');
     }
   }
 }

@@ -21,6 +21,7 @@ export const FLOOR_MAX_Y = 584;
 export const TYPE_CHARS_PER_SEC = 90;
 export const CLICK_RIPPLE_SEC = 0.45;
 export const SHOT_FREEZE_TIME = 4.2;
+export const STAMP_PRESS_SEC = 1.6;
 export const MAILBOX_RISE_PER_SEC = 0.35;
 
 export const PALETTE = {
@@ -44,7 +45,7 @@ export const PALETTE = {
 
 export const FONT_TITLE = '700 44px Georgia, "Times New Roman", serif';
 export const FONT_HEAD = '700 24px Georgia, "Times New Roman", serif';
-export const FONT_BODY = '20px Georgia, "Times New Roman", serif';
+export const FONT_BODY = '22px Georgia, "Times New Roman", serif';
 export const FONT_SMALL = '700 16px Verdana, Geneva, sans-serif';
 export const FONT_LABEL = '700 17px Verdana, Geneva, sans-serif';
 

@@ -1,6 +1,8 @@
-// Game state for The Moon Post Office: flags, inventory, objectives and the
-// memory Mabel keeps of everything Pip has done. No drawing and no input
-// here — puzzles.js changes this state, render.js and hud.js only read it.
+// Game state for The Moon Post Office: flags, inventory, objectives, the
+// memory Mabel keeps of everything Pip has done, and the short effect
+// timers (steam, stamp press) the renderer reads. No drawing and no
+// input here — puzzles.js changes this state, render.js and hud.js only
+// read it.
 
 export function createState() {
   return {
@@ -27,6 +29,7 @@ export function createState() {
     deliveredAt: 0,
     glowIds: [],
     steamUntil: 0,
+    stampPressUntil: 0,
     mailboxRise: 0,
   };
 }

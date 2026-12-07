@@ -4,7 +4,7 @@
 
 import { createActor, nudgeActor, updateActor, walkTo } from './actor.js';
 import { isMuted, playSound, setMuted } from './audio.js';
-import { MAILBOX_RISE_PER_SEC, SHOT_FREEZE_TIME, VIEW_H, VIEW_W } from './config.js';
+import { MAILBOX_RISE_PER_SEC, SHOT_FREEZE_TIME, STAMP_PRESS_SEC, VIEW_H, VIEW_W } from './config.js';
 import { advanceDialogue, chooseDialogue, createDialogue, say, showChoices, updateDialogue } from './dialogue.js';
 import { choiceRects, drawCursor, drawDialogue, drawInventory, drawObjective, drawRipples, drawTitle, drawWin } from './hud.js';
 import { addRipple, createInput, cursorLabel, hotspotAt, inventorySlotAt, nearestHotspot, toGameCoords, updateInput } from './input.js';
@@ -37,6 +37,7 @@ function runResult(result) {
   if (!result) return;
   if (result.sound) playSound(result.sound);
   if (result.effect === 'steam') game.state.steamUntil = game.time + 2.2;
+  if (result.effect === 'sparkle') game.state.stampPressUntil = game.time + STAMP_PRESS_SEC;
   if (result.effect === 'deliver') {
     game.state.deliveredAt = performance.now();
     game.state.mailboxRise = 0;
